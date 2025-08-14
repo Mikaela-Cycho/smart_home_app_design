@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://kit.fontawesome.com/9ca9244286.js" crossorigin="anonymous"></script>
+<title>PhoneApp</title>
+<link rel="stylesheet" href="../static/deviceDetail.css" />
+<style>
+
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="screen">
+    <div class="app">
+      <p>Device Detail</p>
+      <div id="deviceDetail">
+        <label class="device-label">Device Name: 
+          <span id="deviceName" class="device-info">{{ details.name | default('N/A') }}</span>
+      </label>
+      <label class="device-label">Identification Number: 
+          <span id="identificationNumber" class="device-info">{{ details.serial_number | default('N/A') }}</span>
+      </label>
+      <label class="device-label">Mode: 
+          <span id="mode" class="device-info">{{ details.switch | default('N/A') }}</span>
+      </label>
+      <label class="device-label">Color: 
+          <span id="color" class="device-info">{{ details.color | default('N/A') }}</span>
+      </label>
+      </div>
+    </div>
+      
+    <div class="navbar">
+      <a href="{{ url_for('dataHome') }}">
+          <img src="{{ url_for('static', filename='icon/home1.png') }}" alt="Home" />
+      </a>
+      <a href="{{ url_for('scene') }}">
+          <img src="{{ url_for('static', filename='icon/scene.png') }}" alt="Scene" />
+      </a>
+      <a href="{{ url_for('auto') }}">
+          <img src="{{ url_for('static', filename='icon/auto.png') }}" alt="Auto" />
+      </a>
+  </div>
+  </div>
+</div>
+
+<script>
+  
+</script>
+
+<script>
+  
+
+</script>
+
+</body>
+</html>

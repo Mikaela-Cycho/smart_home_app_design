@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://kit.fontawesome.com/9ca9244286.js" crossorigin="anonymous"></script>
+<title>PhoneApp</title>
+<link rel="stylesheet" href="../static/Scene.css" />
+<style>
+
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="screen">
+    <div class="app">
+      <div class="bar">
+        <div class="icon-left">
+          <i class="fa fa-search" style="font-size:28px;color:lightblue;text-shadow:2px 2px 4px #000000;"></i>
+        </div>
+        <div class="icon-right">
+        <a href="/add_device_page">
+            <i class='fas fa-plus' style="font-size:28px;color:lightblue;text-shadow:2px 2px 4px #000000;"></i>
+        </a>
+          <i class="fa fa-gear" style="font-size:28px;color:lightblue;text-shadow:2px 2px 4px #000000;"></i>
+        </div>
+      </div> 
+      <p>Scenes</p>
+      <div class="allScene">
+        {% for scene_name, scene in allScenes.items() %}
+        <button class="button-text {{ 'on' if scene['switch'] == 'on' else '' }}" data-scene="{{ scene_name }}">
+          {{ scene_name }}
+        </button>
+        {% endfor %}
+        <button class="add-scene-button">
+          <i class='fas fa-plus' style="font-size:28px;color:lightblue;text-shadow:2px 2px 4px #000000;"></i>
+        </button>
+      </div>     
+    </div>
+    <div class="navbar">
+      <a href="{{ url_for('dataHome') }}">
+          <img src="{{ url_for('static', filename='icon/home1.png') }}" alt="Home" />
+      </a>
+      <a href="{{ url_for('scene') }}">
+          <img src="{{ url_for('static', filename='icon/scene.png') }}" alt="Scene" />
+      </a>
+      <a href="{{ url_for('auto') }}">
+          <img src="{{ url_for('static', filename='icon/auto.png') }}" alt="Auto" />
+      </a>
+  </div>
+  </div>
+</div>
+<div id="addScenePopup" class="popup">
+  <div class="popup-content">
+    <input type="text" id="sceneNameInput" placeholder="Scene Name">
+    <button onclick="confirmAddScene()">Confirm</button>
+    <button onclick="cancelAddScene()">Cancel</button>
+  </div>
+</div>
+<script>
+  
+document.addEventListener('DOMContentLoaded', () => {
+  const allSceneDiv = document.querySelector('.allScene');
+  allSceneDiv.addEventListener('click', (event) => {
+    if (event.target.tagName === 'BUTTON' && event.target.classList.contains('button-text')) {
+      const button = event.target;
+      const sceneName = button.textContent.trim();
+      toggleScene(sceneName, button, event);
+    }
+  });
+
+  const sceneButtons = document.querySelectorAll('.button-text');
+  sceneButtons.forEach(button => {
+    button.addEventListener('click', (event) => {
+      const sceneName = button.textContent.trim();
+      toggleScene(sceneName, button, event);
+    });
+  });
+
+  const addSceneButton = document.querySelector('.add-scene-button');
+  addSceneButton.addEventListener('click', () => {
+    document.getElementById('addScenePopup').style.display = 'flex';
+  });
+
+  
+});
+
+
+function confirmAddScene() {
+  const inputElement = document.getElementById('sceneNameInput');
+  const sceneName = inputElement.value;
+  fetch('/add_scene', {
+      method: 'POST',
+      headers: {
+          'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ scene_name: sceneName }),
+  })
+  .then(response => response.json())
+  .then(data => {
+      if (data.success) {
+          const allSceneDiv = document.querySelector('.allScene');
+          const newButton = document.createElement('button');
+          newButton.className = 'button-text';
+          newButton.textContent = sceneName;
+          allSceneDiv.insertBefore(newButton, document.querySelector('.add-scene-button'));
+          document.getElementById('addScenePopup').style.display = 'none';
+          inputElement.value = '';
+      } else {
+          alert('Error: ' + data.message);
+      }
+  });
+}
+
+function toggleScene(sceneName, buttonElement, event) {
+  event.preventDefault();
+  event.stopPropagation();
+  let currentState = buttonElement.dataset.state || 'off';
+  fetch('/toggle_scene', {
+      method: 'POST',
+      headers: {
+          'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ scene_name: sceneName }),
+  })
+  .then(response => response.json())
+  .then(data => {
+      if (data.success) {
+          let newState;
+          let newColor;
+          if (currentState === 'off') {
+              newState = 'on';
+              newColor = 'green';
+          } else { 
+              newState = 'off';
+              newColor = 'white';
+          }
+          buttonElement.style.backgroundColor = newColor;
+          buttonElement.dataset.state = newState;
+      } else {
+          alert('Error: ' + data.message);
+      }
+  })
+  .catch(error => {
+      console.error('Error during fetch operation: ', error.message);
+  });
+}
+function cancelAddScene() {
+  document.getElementById('sceneNameInput').value = '';
+  document.getElementById('addScenePopup').style.display = 'none';
+} 
+</script>
+</body>
+</html>

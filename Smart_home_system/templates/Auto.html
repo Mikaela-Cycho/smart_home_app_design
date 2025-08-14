@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://kit.fontawesome.com/9ca9244286.js" crossorigin="anonymous"></script>
+    <title>PhoneApp</title>
+    <link rel="stylesheet" href="../static/Auto.css" />
+    <style>
+        .auto-button {
+            background-color: red;
+            color: white;
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .auto-button.on {
+            background-color: green;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="phone">
+        <div class="screen">
+            <div class="app">
+                <div class="bar">
+                    <div class="icon-left">
+                        <i class="fa fa-search"
+                            style="font-size:28px;color:lightblue;text-shadow:2px 2px 4px #000000;"></i>
+                    </div>
+                    <div class="icon-right">
+                        <a href="/add_device_page">
+                            <i class='fas fa-plus' style="font-size:28px;color:lightblue;text-shadow:2px 2px 4px #000000;"></i>
+                        </a>
+                        <i class="fa fa-gear"
+                            style="font-size:28px;color:lightblue;text-shadow:2px 2px 4px #000000;"></i>
+                    </div>
+                </div>
+
+                <p>Auto</p>
+                <div class="allAuto">
+                    {% for auto_name, auto in allAuto.items() %}
+                    <button class="auto-button {% if auto['switch'] == 'on' %}on{% endif %}"
+                        data-auto-name="{{ auto_name }}">
+                        {{ auto_name }}
+                    </button>
+                    {% endfor %}
+
+                    <div class="addAuto" onclick="showAddAutoPopup()">
+                        <i class='fas fa-plus' style="font-size:28px;color:lightblue;text-shadow:2px 2px 4px #000000;"></i>
+                      </div>
+                </div>
+            </div>
+
+            <div class="navbar">
+                <a href="{{ url_for('dataHome') }}">
+                    <img src="{{ url_for('static', filename='icon/home1.png') }}" alt="Home" />
+                </a>
+                <a href="{{ url_for('scene') }}">
+                    <img src="{{ url_for('static', filename='icon/scene.png') }}" alt="Scene" />
+                </a>
+                <a href="{{ url_for('auto') }}">
+                    <img src="{{ url_for('static', filename='icon/auto.png') }}" alt="Auto" />
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="addAutoPopup" class="popup">
+        <div class="popup-content">
+            <input type="text" id="autoNameInput" placeholder="Auto Name">
+            <button onclick="confirmAddAuto()">Confirm</button>
+            <button onclick="cancelAddAuto()">Cancel</button>
+        </div>
+    </div>
+    
+    <script>
+
+document.addEventListener('DOMContentLoaded', () => {
+    const autoButtons = document.querySelectorAll('.auto-button');
+
+    autoButtons.forEach(button => {
+        button.addEventListener('click', (e) => {
+            const btn = e.target;
+            const autoName = btn.dataset.autoName;
+
+            let newStatus;
+            if (btn.classList.contains('on')) {
+                btn.classList.remove('on');
+                newStatus = 'off';
+            } else {
+                btn.classList.add('on');
+                newStatus = 'on';
+            }
+
+            fetch('/toggle_auto', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ autoName: autoName, switchStatus: newStatus })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (!data.success) {
+                    console.error('Error toggling auto switch status.');
+                }
+            });
+        });
+    });
+});
+
+        function confirmAddAuto() {
+            const inputElement = document.getElementById('autoNameInput');
+            const autoName = inputElement.value;
+        
+            fetch('/add-auto', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ autoName: autoName })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    console.error('Error adding auto.');
+                }
+            });
+        
+            document.getElementById('addAutoPopup').style.display = 'none';
+        }
+        
+
+        function cancelAddAuto() {
+            document.getElementById('autoNameInput').value = '';
+            document.getElementById('addAutoPopup').style.display = 'none';
+        }
+
+
+    
+    </script>
+    <script>
+    function showAddAutoPopup() {
+      document.getElementById('addAutoPopup').style.display = 'flex';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const confirmButton = document.getElementById('confirmButton');
+      confirmButton.addEventListener('click', confirmAddAuto);
+    });
+
+    function confirmAddAuto() {
+        const inputElement = document.getElementById('autoNameInput');
+        const autoName = inputElement.value;
+    
+        fetch('/add_auto', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ auto_name: autoName })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert(data.message);
+            }
+        });
+    
+        inputElement.value = '';
+        document.getElementById('addAutoPopup').style.display = 'none';
+    }
+
+    function cancelAddAuto() {
+      document.getElementById('autoNameInput').value = '';
+      document.getElementById('addAutoPopup').style.display = 'none';
+    }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://kit.fontawesome.com/9ca9244286.js" crossorigin="anonymous"></script>
+    <title>PhoneApp</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='addDevice.css') }}" />
+</head>
+
+<body>
+    <div class="phone">
+        <div class="screen">
+            <div class="app">
+                <p>Add Device</p>
+                <form action="/add_device" method="post" class="deviceField">
+                    <div class="input-group">
+                        <input type="name" name="device_name" placeholder="Create new name" required>
+                    </div>
+                    <div class="selectT-group" id="select">
+                        <label for="rooms"> Choose a room:</label>
+                        <select name="room_select" id="rooms" required>
+                            <option value="selector">Select a room</option>
+                            {% for room in rooms %}
+                            <option value="{{ room|replace(' ', '') }}">{{ room }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button id="addBtn" type="submit">Add</button>
+                </form>
+            </div>
+
+            <div class="navbar">
+                <a href="{{ url_for('dataHome') }}">
+                    <img src="{{ url_for('static', filename='icon/home1.png') }}" alt="Home" />
+                </a>
+                <a href="{{ url_for('scene') }}">
+                    <img src="{{ url_for('static', filename='icon/scene.png') }}" alt="Scene" />
+                </a>
+                <a href="{{ url_for('auto') }}">
+                    <img src="{{ url_for('static', filename='icon/auto.png') }}" alt="Auto" />
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

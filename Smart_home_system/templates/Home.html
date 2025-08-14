@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://kit.fontawesome.com/9ca9244286.js" crossorigin="anonymous"></script>
+<title>PhoneApp</title>
+<link rel="stylesheet" href="../static/Home.css" />
+<style>
+
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="screen">
+    <div class="app">
+      <div class="bar">
+        <div class="icon-left">
+          <i class="fa fa-search" style="font-size:28px;color:lightblue;text-shadow:2px 2px 4px #000000;"></i>
+        </div>
+        <div class="icon-right">
+          <a href="/add_device_page">
+            <i class='fas fa-plus' style="font-size:28px;color:lightblue;text-shadow:2px 2px 4px #000000;"></i>
+        </a>
+          <i class="fa fa-gear" style="font-size:28px;color:lightblue;text-shadow:2px 2px 4px #000000;"></i>
+        </div>
+      </div>
+      <div class="allRooms">
+        {% for room_name, furniture in rooms.items() %}
+        <div class="roomDefault">
+            <div class="roomDetail">
+                <span class="livingRoom">{{ room_name }} ></span>
+            </div>
+            <div class="deviceButtons">
+              {% for furniture_name, attributes in furniture.items() %}
+              <button class="{{ 'on' if attributes.switch == 'on' else 'off' }}" data-room="{{ room_name }}" data-furniture="{{ furniture_name }}" onclick="toggleSwitch(this)">
+                  <i class="far fa-lightbulb" style="font-size:20px;color:Silver;text-shadow:2px 2px 4px #000000;"></i>
+                  <span class="button-text">{{ furniture_name }}</span>
+              </button>
+              {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+        <div class="addRoom">
+          <i class='fas fa-plus' style="font-size:28px;color:lightblue;text-shadow:2px 2px 4px #000000;"></i>
+        </div>
+      </div>  
+
+    </div>
+    <div class="navbar">
+      <a href="{{ url_for('dataHome') }}">
+          <img src="{{ url_for('static', filename='icon/home1.png') }}" alt="Home" />
+      </a>
+      <a href="{{ url_for('scene') }}">
+          <img src="{{ url_for('static', filename='icon/scene.png') }}" alt="Scene" />
+      </a>
+      <a href="{{ url_for('auto') }}">
+          <img src="{{ url_for('static', filename='icon/auto.png') }}" alt="Auto" />
+      </a>
+    </div>
+  </div>
+</div>
+
+<div id="popup" class="popup">
+  <div class="popup-content">
+    <input type="text" id="inputValue" placeholder="room name">
+    <button onclick="confirmAction()">Confirm</button>
+    <button onclick="cancelAction()">Cancel</button>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', (event) => {
+    const addRoomButton = document.querySelector('.addRoom');
+    addRoomButton.addEventListener('click', () => {
+      document.getElementById('popup').style.display = 'flex';
+    });
+  });
+  
+  function confirmAction() {
+    const inputElement = document.getElementById('inputValue');
+    const inputValue = inputElement.value;
+    console.log('Confirmed with input: ' + inputValue); 
+    inputElement.value = '';
+    document.getElementById('popup').style.display = 'none';
+  }
+  
+  function cancelAction() {
+    document.getElementById('inputValue').value = '';
+    console.log('Cancelled');
+    document.getElementById('popup').style.display = 'none';
+  }
+  </script>
+  
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const sliders = document.querySelectorAll('.deviceButtons');
+    
+      sliders.forEach(slider => {
+        let isDragging = false;
+        let startX;
+        let scrollLeft;
+    
+        slider.addEventListener('mousedown', (e) => {
+          isDragging = true;
+          startX = e.pageX - slider.offsetLeft;
+          scrollLeft = slider.scrollLeft;
+        });
+        slider.addEventListener('mouseleave', () => {
+          isDragging = false;
+        });
+        slider.addEventListener('mouseup', () => {
+          isDragging = false;
+        });
+        slider.addEventListener('mousemove', (e) => {
+          if (!isDragging) return;
+          e.preventDefault();
+          const x = e.pageX - slider.offsetLeft;
+          const walk = (x - startX) * 2;
+          slider.scrollLeft = scrollLeft - walk;
+        });
+    
+        slider.addEventListener('touchstart', (e) => {
+          isDragging = true;
+          startX = e.touches[0].pageX - slider.offsetLeft;
+          scrollLeft = slider.scrollLeft;
+        });
+        slider.addEventListener('touchend', () => {
+          isDragging = false;
+        });
+        slider.addEventListener('touchmove', (e) => {
+          if (!isDragging) return;
+          const x = e.touches[0].pageX - slider.offsetLeft;
+          const walk = (x - startX) * 1;
+          slider.scrollLeft = scrollLeft - walk;
+        });
+      });
+    });
+    </script>
+    <script>
+      
+      function confirmAction() {
+        const inputElement = document.getElementById('inputValue');
+        const inputValue = inputElement.value;
+    
+        fetch('/add_room', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({room_name: inputValue})
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.location.reload();
+            } else {
+                console.error("Error adding room");
+            }
+        });
+    
+        inputElement.value = '';
+        document.getElementById('popup').style.display = 'none';
+    }
+    
+    
+    function toggleSwitch(button) {
+      const room = button.getAttribute('data-room');
+      const furniture = button.getAttribute('data-furniture');
+      
+      fetch('/toggle_furniture', {
+          method: 'POST',
+          headers: {
+              'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ room_name: room, furniture_name: furniture })
+      })
+      .then(response => response.json())
+      .then(data => {
+          if (data.success) {
+              if (data.switch_status === 'on') {
+                  button.classList.remove('off');
+                  button.classList.add('on');
+              } else {
+                  button.classList.remove('on');
+                  button.classList.add('off');
+              }
+          } else {
+              console.error('Failed to toggle switch:', data.message);
+          }
+      })
+      .catch(error => {
+          console.error('Error:', error);
+      });
+  }
+  
+    </script>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+          const buttons = document.querySelectorAll('.deviceButtons button');
+  
+          buttons.forEach(button => {
+              let pressTimer = null;
+  
+              button.addEventListener('mousedown', () => {
+                pressTimer = setTimeout(() => {
+                    const room = button.getAttribute('data-room');
+                    const furniture = button.getAttribute('data-furniture');
+                    window.location.href = "{{ url_for('device_detail') }}?room=" + room + "&furniture=" + furniture; 
+                }, 500);
+              });
+              button.addEventListener('mouseup', () => {
+                  clearTimeout(pressTimer);
+              });
+              button.addEventListener('mouseleave', () => {
+                  clearTimeout(pressTimer); 
+              });
+          });
+      });
+  </script>
+  
+  
+</body>
+</html>

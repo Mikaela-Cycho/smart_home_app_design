@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://kit.fontawesome.com/9ca9244286.js" crossorigin="anonymous"></script>
+<title>PhoneApp</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='addScene.css') }}" />
+<style>
+
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="screen">
+    <div class="app">
+      <div id="sceneDetail">
+        <p>{{user_input}}</p>
+        <div id="scene-name-group">
+            <label id="sceneName">Scene name</label>
+            <input id="sceneInput" type="idNum" placeholder="Insert Scene Name">
+            <label class="switch">
+                <input type="checkbox" id="toggleSwitch">
+                <span class="slider round"></span>
+            </label>
+        </div>
+        <div class="sceneBtns">
+            <!-- for each scene, use one for tester-->
+            <div class="oneScene">
+                <button class="deviceBtn">
+                    <i class="far fa-lightbulb" style="font-size:20px;color:Silver;text-shadow:2px 2px 4px #000000;"></i>
+                    <span class="button-text">Light</span>
+                </button>
+                <label class="switch">
+                    <input type="checkbox" id="toggleSwitch">
+                    <span class="slider round"></span>
+                </label>
+                <span id="removeText" class="remove">Remove</span>
+            </div>
+        </div>
+        <div id="setMore">
+            <span id="setMDevice">Set More Devices</span>
+        </div>
+        <button id="saveBtn">Save</button>
+      </div>
+    </div>
+      
+    <div class="navbar">
+      <div class="navbar">
+        <a href="{{ url_for('dataHome') }}">
+            <img src="{{ url_for('static', filename='icon/home1.png') }}" alt="Home" />
+        </a>
+        <a href="{{ url_for('scene') }}">
+            <img src="{{ url_for('static', filename='icon/scene.png') }}" alt="Scene" />
+        </a>
+        <a href="{{ url_for('auto') }}">
+            <img src="{{ url_for('static', filename='icon/auto.png') }}" alt="Auto" />
+        </a>
+    </div>
+  </div>
+</div>
+
+<script>
+
+</script>
+
+<script>
+  
+</script>
+
+</body>
+</html>

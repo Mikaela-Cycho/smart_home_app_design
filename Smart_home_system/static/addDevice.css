@@ -1,0 +1,83 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+  }
+  .phone {
+    width: 375px;
+    height: 667px;
+    border: 16px solid black;
+    border-radius: 36px;
+    padding: 20px;
+    margin: 50px auto;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+    position: relative;
+    overflow: hidden;
+  }
+  .screen {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    background-color: white;
+    overflow-y: auto;
+    background-color: black;
+  }
+  .app {
+    padding: 20px;
+    text-align: center;
+    flex: 1;
+    overflow-y: center;
+  }
+  .app p {
+    font-size: 26px;
+    color: rgb(216, 101, 59);
+    line-height: 1;
+    /* margin-top: 10px; */
+  }
+  
+  .input-group {
+    margin-bottom: 20px;
+  }
+  input {
+    width: 70%;
+    padding: 10px;
+    margin: 20px 0;
+    box-sizing: border-box;
+    border-radius: 8px;
+  }
+  .selectT-group{
+    margin-top: 20px;
+    position: relative;
+  }
+  select {
+    width: 70%;
+    padding: 10px;
+    border-radius: 8px;
+    padding-right: 30px;
+    cursor: pointer;
+  }
+  #addBtn {
+    background-color: chocolate;
+    color:aliceblue;
+    width: 50%;
+    padding: 10px;
+    font-size: 24px;
+    margin-top: 20px;
+    border-radius: 8px;
+    box-shadow: 0 8px 16px 0 rgba(0,0,0,0.2), 0 6px 20px 0 rgba(255, 255, 255, 0.19);
+  }
+  .navbar {
+    display: flex;
+    justify-content: space-around;
+    background-color: #f3f2ed;
+    padding: 10px 10px;
+  }
+  .navbar a {
+    text-decoration: none;
+    color: black;
+  }
+  .navbar img {
+    width: 40px;  
+    height: auto;  
+    margin: 0 10px;
+  }
